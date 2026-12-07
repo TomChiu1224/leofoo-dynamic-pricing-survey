@@ -146,7 +146,7 @@ body{background:#f4f4f4;}
 
   <div class="feedback-card">
     <div class="fb-head"><span class="ic">💬</span><span class="t">結帳前，最後想請教您</span></div>
-    <div class="fb-sub">完成購買前，請依這個價格憑直覺回答，約 30 秒。</div>
+    <div class="fb-sub">在您決定是否購買前，請依這個價格憑直覺回答，約 30 秒。</div>
     <form id="survey-form" novalidate>
       <div id="question-list"></div>
     </form>
@@ -154,7 +154,7 @@ body{background:#f4f4f4;}
 
   <div class="section" style="padding:0 14px 14px;">
     <button id="btn-buy" class="btn">✓ 確認購買 NT$ 1,624</button>
-    <button id="btn-later" class="btn-sec">下次再說</button>
+    <button id="btn-later" class="btn-sec">✕ 不購買</button>
   </div>
 
   <div class="consent">您的回答與選擇僅供東海大學學術研究使用，可隨時中止。</div>
@@ -217,7 +217,7 @@ async function handleDecision(status) {
   // 記錄實際購票行為
   const sessionId = window.leofooSession.getCurrentSessionId();
   const group = window.leofooSession.getCurrentGroup();
-  await window.leofooTrack.trackEvent('T3', status === 'completed' ? 'click_buy' : 'click_later', { price_shown: 1624, group: group });
+  await window.leofooTrack.trackEvent('T3', status === 'completed' ? 'click_buy' : 'click_not_buy', { price_shown: 1624, group: group });
 
   let orderError = null;
   try {
