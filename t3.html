@@ -185,25 +185,57 @@ shuffled.forEach((q, idx) => { html += window.leofooSurvey.renderLikertQuestion(
 document.getElementById('question-list').innerHTML = html;
 window.leofooSurvey.setupAnswerWatcher();
 
+// ------------------------------------------------------------
+// 2026/12/07 修正：購票決策一定要確實存入才能離開本頁
+// 1. 訂單寫入失敗（網路不穩等）時留在本頁、提示重按，不會在沒存到決策的情況下跳頁
+// 2. 訂單改為「只保留第一筆」（ON CONFLICT DO NOTHING）：
+//    若第一次其實已寫入、只是回應逾時，重按也不會用後來的選擇覆蓋第一次的決策
+// 3. 送出期間以旗標擋住重複觸發（按鈕停用之外的第二層防護）
+// ------------------------------------------------------------
+let decisionSubmitting = false;
+
 async function handleDecision(status) {
+  if (decisionSubmitting) return;
   if (!window.leofooSurvey.validateAllAnswered()) return;  // 沒答完先擋住
   const buyBtn = document.getElementById('btn-buy');
   const laterBtn = document.getElementById('btn-later');
+  const unlock = () => {
+    window.leofooSurvey.hideLoading();
+    buyBtn.disabled = false; laterBtn.disabled = false;
+    decisionSubmitting = false;
+  };
+  decisionSubmitting = true;
   buyBtn.disabled = true; laterBtn.disabled = true;
   window.leofooSurvey.showLoading('處理中...');
+
   // 先存 T3 問卷
   const questionOrder = shuffled.map(q => q.qid);
   const answers = window.leofooSurvey.collectAnswers(questionOrder);
   const ok = await window.leofooSurvey.submitAnswers(answers, 'T3');
-  if (!ok) { window.leofooSurvey.hideLoading(); alert('提交失敗，請檢查網路後重試'); buyBtn.disabled=false; laterBtn.disabled=false; return; }
+  if (!ok) { unlock(); alert('提交失敗，請檢查網路後重試'); return; }
+
   // 記錄實際購票行為
   const sessionId = window.leofooSession.getCurrentSessionId();
   const group = window.leofooSession.getCurrentGroup();
   await window.leofooTrack.trackEvent('T3', status === 'completed' ? 'click_buy' : 'click_later', { price_shown: 1624, group: group });
-  await window.LEOFOO_SUPABASE.from('orders').upsert({
-    session_id: sessionId, created_at: new Date().toISOString(),
-    price_paid: status === 'completed' ? 1624 : 0, status: status
-  }, { onConflict: 'session_id' });
+
+  let orderError = null;
+  try {
+    const { error } = await window.LEOFOO_SUPABASE.from('orders').upsert({
+      session_id: sessionId, created_at: new Date().toISOString(),
+      price_paid: status === 'completed' ? 1624 : 0, status: status
+    }, { onConflict: 'session_id', ignoreDuplicates: true });
+    orderError = error;
+  } catch (e) {
+    orderError = e;
+  }
+  if (orderError) {
+    console.error('[Leofoo] 訂單寫入失敗', orderError);
+    unlock();
+    alert('網路連線不穩，您的選擇尚未送出。\n請再按一次您的選擇。');
+    return;
+  }
+
   window.leofooSession.saveProgress('final');
   window.location.href = 'final.html';
 }
