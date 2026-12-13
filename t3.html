@@ -139,9 +139,9 @@ body{background:#f4f4f4;}
 
   <div class="summary-card">
     <div class="sc-title">📋 訂單明細</div>
-    <div class="summary-row"><span>成人主題樂園單日票 × 1</span><span>NT$ 1,624</span></div>
+    <div class="summary-row"><span>成人主題樂園單日票 × 1</span><span>NT$ 1,600</span></div>
     <div class="summary-row"><span>手續費</span><span>NT$ 0</span></div>
-    <div class="summary-row total"><span>應付總額</span><span class="amt">NT$ 1,624</span></div>
+    <div class="summary-row total"><span>應付總額</span><span class="amt">NT$ 1,600</span></div>
   </div>
 
   <div class="feedback-card">
@@ -153,7 +153,7 @@ body{background:#f4f4f4;}
   </div>
 
   <div class="section" style="padding:0 14px 14px;">
-    <button id="btn-buy" class="btn">✓ 確認購買 NT$ 1,624</button>
+    <button id="btn-buy" class="btn">✓ 確認購買 NT$ 1,600</button>
     <button id="btn-later" class="btn-sec">✕ 不購買</button>
   </div>
 
@@ -168,7 +168,7 @@ body{background:#f4f4f4;}
 <script src="js/survey.js"></script>
 <script>
 if (!window.leofooSession.checkProgress('t3_page')) { /* 已重定向 */ }
-window.leofooTrack.trackPageView('T3', { page: 't3_checkout', price_shown: 1624 });
+window.leofooTrack.trackPageView('T3', { page: 't3_checkout', price_shown: 1600 });
 window.leofooTrack.trackDwellTime('T3');
 
 const T3_QUESTIONS = [
@@ -217,13 +217,13 @@ async function handleDecision(status) {
   // 記錄實際購票行為
   const sessionId = window.leofooSession.getCurrentSessionId();
   const group = window.leofooSession.getCurrentGroup();
-  await window.leofooTrack.trackEvent('T3', status === 'completed' ? 'click_buy' : 'click_not_buy', { price_shown: 1624, group: group });
+  await window.leofooTrack.trackEvent('T3', status === 'completed' ? 'click_buy' : 'click_not_buy', { price_shown: 1600, group: group });
 
   let orderError = null;
   try {
     const { error } = await window.LEOFOO_SUPABASE.from('orders').upsert({
       session_id: sessionId, created_at: new Date().toISOString(),
-      price_paid: status === 'completed' ? 1624 : 0, status: status
+      price_paid: status === 'completed' ? 1600 : 0, status: status
     }, { onConflict: 'session_id', ignoreDuplicates: true });
     orderError = error;
   } catch (e) {
