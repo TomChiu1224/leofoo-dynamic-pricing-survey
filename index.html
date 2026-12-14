@@ -39,8 +39,18 @@ body{background:#f4f4f4;}
 .btn-buy{width:100%;background:#E6007E;color:#fff;border:none;font-size:28.5px;font-weight:900;padding:17px;border-radius:13px;cursor:pointer;box-shadow:0 6px 16px rgba(230,0,126,.35);letter-spacing:1px;}
 .btn-buy:active{transform:translateY(1px);}
 .btn-buy:disabled{opacity:.6;}
-.consent-mini{padding:0 20px 16px;font-size:20.25px;color:#1f1f1f;line-height:1.7;text-align:center;}
-.consent-mini b{color:#1f1f1f;}
+.consent-box{background:#fff;margin:14px;padding:18px 16px;border-radius:14px;box-shadow:0 3px 12px rgba(0,0,0,.1);font-size:19px;line-height:1.7;color:#1f1f1f;}
+.consent-title{font-size:26px;font-weight:900;color:#E6007E;margin-bottom:10px;}
+.consent-lead{margin-bottom:8px;}
+.consent-list{padding-left:1.3em;margin-bottom:12px;}
+.consent-list li{margin-bottom:8px;}
+.consent-sub{font-weight:700;margin:10px 0 8px;}
+.consent-field{display:block;margin-bottom:12px;}
+.consent-field input{display:block;width:100%;margin-top:6px;padding:10px;font-size:19px;border:1.5px solid #bbb;border-radius:8px;}
+.consent-check{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px;}
+.consent-check input{width:22px;height:22px;margin-top:5px;flex-shrink:0;}
+.consent-box .btn-buy{margin-top:12px;}
+.adult-note{margin:26px 16px 0;font-size:20px;color:#1f1f1f;line-height:1.6;}
 .site-footer{background:#333;color:#ededed;font-size:18px;line-height:1.7;text-align:center;padding:16px 20px 24px;}
 .site-footer strong{color:#E6007E;display:block;margin-bottom:4px;}
 .loading{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;}
@@ -62,6 +72,28 @@ body{background:#f4f4f4;}
       <span class="ico">☰</span>
     </div>
   </div>
+
+  <section class="consent-box" aria-labelledby="consent-title">
+    <h2 class="consent-title" id="consent-title">研究同意與告知</h2>
+    <p class="consent-lead">感謝您參與本次研究。開始前請詳閱以下說明：</p>
+    <ol class="consent-list">
+      <li><b>研究說明：</b>本網站為東海大學數位創新碩士學位學程的學術研究模擬頁面，非真實購票系統，與六福村實業股份有限公司無任何關聯。您的作答資料僅用於本研究的學術分析，研究成果可能投稿至學術期刊發表。</li>
+      <li><b>蒐集的資料：</b>本研究會記錄您在網站上的作答內容、點選與勾選的紀錄、作答時間，以及同意紀錄（包括三項勾選結果與您留下的電子郵件）。研究不會要求您填寫姓名。</li>
+      <li><b>個人資料的使用範圍：</b>您留下的電子郵件（Email）只用於保存本研究的同意紀錄，作為研究執行的證明。電子郵件不會列於論文或公開發表，也不會用於本研究以外的任何其他目的，也不會提供給第三人。電子郵件與作答資料分開保存，由研究者妥善保管。</li>
+      <li><b>自願參與：</b>參與完全出於自願，您可以隨時中止作答，不會有任何不利影響。</li>
+      <li><b>研究者聯絡方式：</b>Tom，東海大學數位創新碩士學位學程，Email：dreamslifter1224@gmail.com。</li>
+    </ol>
+    <p class="consent-sub">請填寫電子郵件並勾選以下確認事項後開始：</p>
+    <label class="consent-field">電子郵件：
+      <input type="email" id="consent-email" autocomplete="email" inputmode="email" placeholder="請輸入您的電子郵件">
+    </label>
+    <label class="consent-check"><input type="checkbox" id="consent-age"><span>我已滿 18 歲。</span></label>
+    <label class="consent-check"><input type="checkbox" id="consent-agree"><span>我已閱讀上述說明，同意參與本研究。</span></label>
+    <label class="consent-check"><input type="checkbox" id="consent-email-ok"><span>我同意留下電子郵件作為同意紀錄，並了解其使用範圍如上。</span></label>
+    <button id="start-btn" class="btn-buy" disabled>立即購票 →</button>
+  </section>
+
+  <p class="adult-note"><b>本研究請僅以成人票作答。</b>（此研究無法選擇其他票種）</p>
 
   <div class="ticket-feed">
     <div class="tk-card">
@@ -130,14 +162,6 @@ body{background:#f4f4f4;}
     </div>
   </div>
 
-  <div class="cta-wrap">
-    <button id="start-btn" class="btn-buy">立即購票 →</button>
-  </div>
-
-  <div class="consent-mini">
-    點擊「立即購票」即表示您<b>已滿 18 歲</b>，並了解本頁為東海大學學術研究模擬、<b>同意參與本研究</b>，作答資料僅供研究使用，您可<b>隨時中止</b>。
-  </div>
-
   <div class="site-footer">
     <strong>※ 學術研究模擬頁面 ※</strong>
     本網站為東海大學 數位創新碩士學位學程學術研究模擬頁面<br>
@@ -150,22 +174,72 @@ body{background:#f4f4f4;}
 <script src="js/session.js"></script>
 <script src="js/tracking.js"></script>
 <script>
-document.getElementById('start-btn').addEventListener('click', async () => {
-  // 2026/10/29：已經開始填的人（同一個分頁），直接帶回目前進度，不把進度倒回 T1
+// 2026/12/15 新增：研究同意區塊（版本 consent_20261215）
+// 三項勾選與 Email 格式全部正確，「立即購票」才會亮起；
+// 同意紀錄寫入資料庫成功後才進入 T1，寫入失敗就停留在首頁。
+const CONSENT_VERSION = 'consent_20261215';
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+const startBtn = document.getElementById('start-btn');
+const consentEmail = document.getElementById('consent-email');
+const consentAge = document.getElementById('consent-age');
+const consentAgree = document.getElementById('consent-agree');
+const consentEmailOk = document.getElementById('consent-email-ok');
+
+function consentIsComplete() {
+  const email = consentEmail.value.trim();
+  return consentAge.checked
+    && consentAgree.checked
+    && consentEmailOk.checked
+    && EMAIL_PATTERN.test(email);
+}
+
+function refreshStartButton() {
+  startBtn.disabled = !consentIsComplete();
+}
+
+[consentEmail, consentAge, consentAgree, consentEmailOk].forEach(el => {
+  el.addEventListener('input', refreshStartButton);
+  el.addEventListener('change', refreshStartButton);
+});
+refreshStartButton();
+
+startBtn.addEventListener('click', async () => {
+  // 2026/10/29：已經開始填的人（同一個分頁），直接帶回目前進度，不把進度倒回 T1，也不再出現同意區塊
   if (window.leofooSession.resumeIfStarted()) return;
 
-  const btn = document.getElementById('start-btn');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="loading"></span> 正在進入...';
+  if (!consentIsComplete()) return;
+
+  startBtn.disabled = true;
+  startBtn.innerHTML = '<span class="loading"></span> 正在進入...';
   try {
-    await window.leofooSession.getOrCreateSession();
+    const sessionId = await window.leofooSession.getOrCreateSession();
+
+    // 寫入同意紀錄（Email 與作答資料分開保存，作答表不放 Email）
+    const { error: consentError } = await window.LEOFOO_SUPABASE
+      .from('consent_records')
+      .insert({
+        session_id: sessionId,
+        email: consentEmail.value.trim().toLowerCase(),
+        consent_age_18: true,
+        consent_agree: true,
+        consent_email: true,
+        consent_version: CONSENT_VERSION
+      });
+
+    // 23505 = 同一個 session 已經寫過同意紀錄（例如上次網路中斷後重試），視為成功
+    if (consentError && consentError.code !== '23505') {
+      throw consentError;
+    }
+
+    await window.leofooTrack.trackEvent('start', 'consent_given', { consent_version: CONSENT_VERSION });
     await window.leofooTrack.trackPageView('start', { page: 'landing' });
     window.leofooSession.saveProgress('t1_page');
     window.location.href = 't1.html';
   } catch (err) {
     console.error(err);
-    btn.disabled = false;
-    btn.textContent = '立即購票 →';
+    startBtn.innerHTML = '立即購票 →';
+    refreshStartButton();
     alert('連線發生問題，請重新整理頁面再試。');
   }
 });
